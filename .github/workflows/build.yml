@@ -22,12 +22,12 @@ jobs:
           gradle-home-cache-cleanup: true
           dependency-graph: generate-and-submit
       - name: build
-        run: ./gradlecw build --stacktrace
+        run: ./gradlecw :1.19.2-forge:build --stacktrace
       - name: capture build artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: Artifacts
-          path: 'versions/**/build/libs/*.jar'
+          name: EntityCulling-1.19.2-forge
+          path: 'versions/1.19.2-forge/build/libs/*.jar'
       
 #      - name: Test Report
 #        uses: dorny/test-reporter@v1
