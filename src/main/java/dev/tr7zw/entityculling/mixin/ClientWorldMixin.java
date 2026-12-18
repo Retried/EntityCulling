@@ -38,10 +38,13 @@ public class ClientWorldMixin {
             EntityCullingModBase.instance.tickedEntities++;
             return; // disabled
         }
+        //? if >= 1.19.4 {
+
         if (EntityCullingModBase.instance.config.forceDisplayCulling
                 && entity instanceof net.minecraft.world.entity.Display display) {
             processDisplay(display);
         }
+        //? }
         // Use abstract minecart instead of whitelist to also catch modded Minecarts
         if (NMSCullingHelper.ignoresCulling(entity) || entity == GeneralUtil.getPlayer()
                 || entity == GeneralUtil.getCameraEntity() || entity.isPassenger() || entity.isVehicle()
@@ -76,6 +79,8 @@ public class ClientWorldMixin {
         EntityCullingModBase.instance.debugCollector.getDataHolder().tickedEntities++;
     }
 
+    //? if >= 1.19.4 {
+
     private void processDisplay(net.minecraft.world.entity.Display display) {
         //? if >= 26.3 {
 
@@ -91,6 +96,7 @@ public class ClientWorldMixin {
             display.setPos(display.getX(), display.getY(), display.getZ());
         }
     }
+    //? }
 
     private void basicTick(Entity entity) {
         entity.setOldPosAndRot();

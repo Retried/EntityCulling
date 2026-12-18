@@ -5,6 +5,7 @@ import java.util.Map.Entry;
 
 import dev.tr7zw.transition.mc.*;
 import dev.tr7zw.entityculling.EntityCullingModBase;
+import dev.tr7zw.entityculling.util.RegistryUtil;
 import dev.tr7zw.entityculling.versionless.Config;
 import dev.tr7zw.trender.gui.client.AbstractConfigScreen;
 import dev.tr7zw.trender.gui.client.BackgroundPainter;
@@ -19,7 +20,6 @@ import dev.tr7zw.trender.gui.widget.icon.ItemIcon;
 import lombok.experimental.UtilityClass;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.resources.*;
 import net.minecraft.world.entity.EntityType;
@@ -58,8 +58,11 @@ public class ConfigScreenProvider {
                     () -> inst.config.skipEntityCulling, b -> inst.config.skipEntityCulling = b));
             generalOptions.add(getOnOffOption("text.entityculling.skipBlockEntityCulling",
                     () -> inst.config.skipBlockEntityCulling, b -> inst.config.skipBlockEntityCulling = b));
+            //? if >= 1.19.4 {
+
             generalOptions.add(getOnOffOption("text.entityculling.forceDisplayCulling",
                     () -> inst.config.forceDisplayCulling, b -> inst.config.forceDisplayCulling = b));
+            //? }
             //? if >= 1.21.9 {
 
             generalOptions.add(getOnOffOption("text.entityculling.blockEntityFrustumCulling",
@@ -76,10 +79,10 @@ public class ConfigScreenProvider {
                     b -> b.title(ComponentProvider.translatable("text.entityculling.tab.general_options")));
             // Reusable lists
             List<Entry<ResourceKey<EntityType<?>>, EntityType<?>>> entities = new ArrayList<>(
-                    BuiltInRegistries.ENTITY_TYPE.entrySet());
+                    RegistryUtil.entityTypes().entrySet());
             entities.sort(Comparator.comparing(ConfigScreen::getStringEntity));
             List<Entry<ResourceKey<BlockEntityType<?>>, BlockEntityType<?>>> blockEntities = new ArrayList<>(
-                    BuiltInRegistries.BLOCK_ENTITY_TYPE.entrySet());
+                    RegistryUtil.blockEntityTypes().entrySet());
             blockEntities.sort(Comparator.comparing(ConfigScreen::getStringBlockEntity));
             // Tick culling whitelist
             WListPanel<Entry<ResourceKey<EntityType<?>>, EntityType<?>>, WToggleButton> tickCullList = new WListPanel<Entry<ResourceKey<EntityType<?>>, EntityType<?>>, WToggleButton>(

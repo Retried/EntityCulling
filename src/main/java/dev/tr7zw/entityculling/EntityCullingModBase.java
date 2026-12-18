@@ -19,7 +19,6 @@ import lombok.*;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -92,21 +91,21 @@ public abstract class EntityCullingModBase extends EntityCullingVersionlessBase 
             lateInit = true;
             cullThread.start();
             for (String blockId : config.blockEntityWhitelist) {
-                Optional<BlockEntityType<?>> block = BuiltInRegistries.BLOCK_ENTITY_TYPE
+                Optional<BlockEntityType<?>> block = RegistryUtil.blockEntityTypes()
                         .getOptional(GeneralUtil.getResourceLocation(blockId));
                 block.ifPresent(b -> {
                     blockEntityWhitelist.add(b);
                 });
             }
             for (String entityType : config.tickCullingWhitelist) {
-                Optional<EntityType<?>> entity = BuiltInRegistries.ENTITY_TYPE
+                Optional<EntityType<?>> entity = RegistryUtil.entityTypes()
                         .getOptional(GeneralUtil.getResourceLocation(entityType));
                 entity.ifPresent(e -> {
                     tickCullWhitelists.add(e);
                 });
             }
             for (String entityType : config.entityWhitelist) {
-                Optional<EntityType<?>> entity = BuiltInRegistries.ENTITY_TYPE
+                Optional<EntityType<?>> entity = RegistryUtil.entityTypes()
                         .getOptional(GeneralUtil.getResourceLocation(entityType));
                 entity.ifPresent(e -> {
                     entityWhitelist.add(e);

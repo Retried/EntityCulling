@@ -1,9 +1,9 @@
 package dev.tr7zw.entityculling;
 
 import dev.tr7zw.transition.mc.*;
+import dev.tr7zw.entityculling.util.RegistryUtil;
 import lombok.*;
 import net.minecraft.*;
-import net.minecraft.core.registries.*;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.level.block.entity.*;
 
@@ -47,7 +47,7 @@ public class DebugCollector {
     }
 
     public void addEntity(Entity entity, boolean rendered, boolean ignoredCulling) {
-        String id = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString();
+        String id = RegistryUtil.entityTypes().getKey(entity.getType()).toString();
         if (rendered) {
             dataHolder.renderedEntityCounts.computeIfAbsent(id, k -> new AtomicInteger()).incrementAndGet();
             dataHolder.renderedEntities++;
@@ -58,7 +58,7 @@ public class DebugCollector {
     }
 
     public void addBlockEntity(BlockEntity blockEntity, boolean rendered) {
-        String id = BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(blockEntity.getType()).toString();
+        String id = RegistryUtil.blockEntityTypes().getKey(blockEntity.getType()).toString();
         if (rendered) {
             dataHolder.renderedBlockEntityCounts.computeIfAbsent(id, k -> new AtomicInteger()).incrementAndGet();
             dataHolder.renderedBlockEntities++;

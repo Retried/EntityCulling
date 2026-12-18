@@ -50,6 +50,7 @@ This can drastically improve the frame rate, depending on the number of entities
 |   Minecraft   |        Loader         |     Status      | Version  |                Note                 |
 |---------------|-----------------------|-----------------|----------|-------------------------------------|
 | 1.19.4+       | Fabric/Forge/NeoForge | ✅ Supported     | Latest   |                                     |
+| 1.19.2        | Forge                 | ✅ Supported     | Latest   | Backport (e.g. Valhelsia 5)         |
 | 1.16.5-1.19.2 | Fabric/Forge          | ❌ Not supported | Outdated | Might get new updates at some point |
 | 1.12.2/1.8.9  | Forge                 | ❌ Not supported | Outdated | Might get new updates at some point |
 | 1.7.10        | Forge                 | ❌ Not supported | Outdated | No updates planned                  |
