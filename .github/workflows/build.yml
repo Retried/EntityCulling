@@ -22,7 +22,7 @@ jobs:
           gradle-home-cache-cleanup: true
           dependency-graph: generate-and-submit
       - name: build
-        run: ./gradlecw :1.19.2-forge:build --stacktrace
+        run: ./gradlecw :1.19.2-forge:build -Pbuild.release=true --stacktrace
       - name: capture build artifacts
         uses: actions/upload-artifact@v4
         with:
