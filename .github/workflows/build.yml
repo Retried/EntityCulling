@@ -21,6 +21,12 @@ jobs:
         with:
           gradle-home-cache-cleanup: true
           dependency-graph: generate-and-submit
+      # gradle-compose reads the template through the unauthenticated GitHub API,
+      # which is rate limited on shared runners. Clone it and use it as a local source instead.
+      - name: fetch build template
+        run: |
+          git clone --depth 1 https://github.com/tr7zw/ProcessedModTemplate.git "$RUNNER_TEMP/pmt"
+          sed -i "s#^source: .*#source: \"$RUNNER_TEMP/pmt\"#" gradle-compose.yml
       - name: build
         run: ./gradlecw :1.19.2-forge:build -Pbuild.release=true --stacktrace
       - name: capture build artifacts
