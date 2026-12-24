@@ -34,11 +34,76 @@ jobs:
         with:
           name: EntityCulling-1.19.2-forge
           path: 'versions/1.19.2-forge/build/libs/*.jar'
-      
+
 #      - name: Test Report
 #        uses: dorny/test-reporter@v1
 #        if: success() || failure()
 #        with:
 #          name: JUnit Tests
 #          path: '**/build/test-results/test/TEST-*.xml'
-#          reporter: java-junit        
+#          reporter: java-junit
+
+  # Every push to main that changes the mod gets its own GitHub release.
+  release:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: checkout repository
+        uses: actions/checkout@v7
+        with:
+          # full history and tags, needed for the changelog
+          fetch-depth: 0
+      - name: download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: EntityCulling-1.19.2-forge
+          path: ${{ runner.temp }}/jars
+      - name: publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          JAR_DIR: ${{ runner.temp }}/jars
+        run: |
+          version=$(sed -nE 's/^  version: "([^"]+)".*/\1/p' gradle-compose.yml)
+          if [ -z "$version" ]; then
+            echo "::error::No mod version found in gradle-compose.yml"
+            exit 1
+          fi
+          tag="$version-mc1.19.2-forge.$GITHUB_RUN_NUMBER"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release $tag already exists, nothing to do."
+            exit 0
+          fi
+
+          # Closest earlier tag: the previous automatic release, or the upstream version.
+          previous=$(git describe --tags --abbrev=0)
+          if git diff --quiet "$previous" HEAD -- . ':(exclude)*.md' ':(exclude).github'; then
+            echo "Only docs or CI changed since $previous, skipping the release."
+            exit 0
+          fi
+
+          jar="$JAR_DIR/entityculling-forge-$version-mc1.19.2.jar"
+          if [ ! -f "$jar" ]; then
+            echo "::error::Expected $(basename "$jar"), but the build produced:"
+            ls "$JAR_DIR"
+            exit 1
+          fi
+          # The build number in the file name tells apart builds of the same mod version.
+          asset="$RUNNER_TEMP/entityculling-forge-$version-mc1.19.2-build.$GITHUB_RUN_NUMBER.jar"
+          cp "$jar" "$asset"
+
+          {
+            echo "EntityCulling $version for Minecraft 1.19.2 (Forge)."
+            echo
+            echo "### Changes since $previous"
+            git log --no-merges --format='- %s (%h)' "$previous..HEAD"
+          } > "$RUNNER_TEMP/notes.md"
+
+          gh release create "$tag" "$asset" \
+            --target "$GITHUB_SHA" \
+            --title "EntityCulling $version for 1.19.2 Forge (build $GITHUB_RUN_NUMBER)" \
+            --notes-file "$RUNNER_TEMP/notes.md" \
+            --latest
